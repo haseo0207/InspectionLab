@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InspectionLab.App/InspectionLab.App.csproj" />
+    <Project Path="src/InspectionLab.Core/InspectionLab.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InspectionLab.Tests/InspectionLab.Tests.csproj" />
+  </Folder>
+</Solution>
