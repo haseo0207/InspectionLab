@@ -17,6 +17,7 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RegisterReferenceCommand))]
+    [NotifyPropertyChangedFor(nameof(MarkThickness))]
     private BitmapSource? _original;
 
     [ObservableProperty]
@@ -39,10 +40,21 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
     private PadReference? _reference;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VisiblePads))]
     private InspectionResult? _result;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VisiblePads))]
+    private bool _showReference = true;
 
     // 블러 크기는 홀수여야 해서, 가운데 픽셀에서 양쪽으로 몇 칸인지를 조절한다.
     public int BlurSize => (BlurRadius * 2) + 1;
+
+    // 검사하지 않은 이미지에는 기준 위치도 맞지 않으므로 표시하지 않는다.
+    public IReadOnlyList<PadSpec>? VisiblePads => ShowReference && Result is not null ? Reference?.Pads : null;
+
+    // 상자는 이미지와 함께 줄어들므로, 큰 이미지에서도 보이게 폭에 맞춰 두껍게 한다.
+    public double MarkThickness => Math.Max(2, (Original?.PixelWidth ?? 0) / 300.0);
 
     private bool HasImage => Original is not null;
 
