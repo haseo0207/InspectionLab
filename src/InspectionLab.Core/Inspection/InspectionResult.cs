@@ -3,6 +3,7 @@ namespace InspectionLab.Core.Inspection;
 public enum DefectKind
 {
     Missing,
+    Bridge,
 }
 
 /// <param name="Area">불량 위치. 이미지 픽셀 좌표다.</param>

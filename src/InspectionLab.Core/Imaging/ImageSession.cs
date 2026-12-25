@@ -14,7 +14,6 @@ public sealed class ImageSession(IImageLoader loader) : IImageSession, IDisposab
     // 회색 변환은 기준값과 상관없어 처음 한 번만 하고, 새 이미지를 열 때까지 다시 쓴다.
     private Mat? _gray;
 
-    private readonly PadPresenceInspector _presence = new();
     private PadReference? _reference;
 
     public PixelBuffer Open(string path)
@@ -43,7 +42,8 @@ public sealed class ImageSession(IImageLoader loader) : IImageSession, IDisposab
         lock (_lock)
         {
             using Mat binary = BinarizeSource(threshold, blurSize);
-            PadReference reference = PadFinder.Find(binary);
+            using BlobMap blobs = BlobMap.Find(binary);
+            PadReference reference = PadReference.From(blobs);
             if (reference.Pads.Count == 0)
             {
                 // 기준이 비어 있으면 어떤 이미지든 OK가 되므로 받지 않는다.
@@ -70,7 +70,10 @@ public sealed class ImageSession(IImageLoader loader) : IImageSession, IDisposab
                 throw new InvalidOperationException("이미지 크기가 기준과 다릅니다.");
             }
 
-            return new InspectionResult(_presence.Inspect(binary, _reference));
+            // 검사를 늘리려면 IInspector를 구현한 클래스를 이 목록에 더한다.
+            IInspector[] inspectors = [new PadPresenceInspector(), new PadBridgeInspector()];
+            using BlobMap blobs = BlobMap.Find(binary);
+            return new InspectionResult([.. inspectors.SelectMany(inspector => inspector.Inspect(blobs, _reference))]);
         }
     }
 

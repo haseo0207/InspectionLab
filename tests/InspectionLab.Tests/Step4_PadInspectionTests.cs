@@ -12,11 +12,12 @@ public sealed class Step4_PadInspectionTests
 
     // 정상 이미지에서 모든 패드의 중심과 영역을 찾는다.
     [Fact]
-    public void Find_NormalBoard_ReturnsEveryPad()
+    public void From_NormalBoard_ReturnsEveryPad()
     {
         using Mat binary = Binarize(PadBoard.Create());
 
-        PadReference reference = PadFinder.Find(binary);
+        using BlobMap blobs = BlobMap.Find(binary);
+        PadReference reference = PadReference.From(blobs);
 
         Assert.Equal((200, 160), (reference.Width, reference.Height));
         Assert.Equal(PadBoard.PadCount, reference.Pads.Count);
@@ -53,6 +54,20 @@ public sealed class Step4_PadInspectionTests
             Point center = PadBoard.CenterOf(index);
             Assert.Single(result.Defects, defect => defect.Kind == DefectKind.Missing && Contains(defect.Area, center));
         }
+    }
+
+    // 붙은 패드 두 개를 붙음 하나로 알린다.
+    [Fact]
+    public void Inspect_BridgedPads_ReportsOneBridge()
+    {
+        Mat board = PadBoard.Create();
+        Cv2.Line(board, PadBoard.CenterOf(5), PadBoard.CenterOf(6), Scalar.All(200), 5);
+        using ImageSession session = OpenWithReference(board);
+
+        Defect defect = Assert.Single(session.Inspect(Threshold, BlurSize).Defects);
+
+        Assert.Equal(DefectKind.Bridge, defect.Kind);
+        Assert.True(Contains(defect.Area, PadBoard.CenterOf(5)) && Contains(defect.Area, PadBoard.CenterOf(6)));
     }
 
     // 밝기가 조금 달라져도 정상으로 본다.
