@@ -1,0 +1,26 @@
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using InspectionLab.Core.Imaging;
+
+namespace InspectionLab.App.Services;
+
+/// <summary>Core의 PixelBuffer를 WPF 이미지로 바꾼다.</summary>
+public sealed class ImageService(IImageSession session) : IImageService
+{
+    private const double Dpi = 96;
+
+    private readonly IImageSession _session = session;
+
+    public BitmapSource Open(string path) => ToBitmapSource(_session.Open(path));
+
+    private static BitmapSource ToBitmapSource(PixelBuffer buffer)
+    {
+        PixelFormat format = buffer.Channels switch
+        {
+            1 => PixelFormats.Gray8,
+            3 => PixelFormats.Bgr24,
+            _ => throw new NotSupportedException($"표시할 수 없는 채널 수입니다: {buffer.Channels}"),
+        };
+        return BitmapSource.Create(buffer.Width, buffer.Height, Dpi, Dpi, format, null, buffer.Pixels, buffer.Stride);
+    }
+}

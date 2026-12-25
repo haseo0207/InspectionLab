@@ -1,12 +1,12 @@
-﻿<Window x:Class="InspectionLab.App.MainWindow"
+<Window x:Class="InspectionLab.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:InspectionLab.App"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-
-    </Grid>
+        Title="Inspection Lab" Width="1100" Height="750">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
+            <Button Content="이미지 열기" Padding="12,4" Command="{Binding OpenImageCommand}" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Margin="8" Text="{Binding StatusText}" />
+        <Image Source="{Binding DisplayImage}" Stretch="Uniform" />
+    </DockPanel>
 </Window>
