@@ -3,6 +3,7 @@ using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using InspectionLab.App.Services;
+using InspectionLab.Core.Inspection;
 
 namespace InspectionLab.App;
 
@@ -15,6 +16,7 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
     private bool _refreshRequested;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RegisterReferenceCommand))]
     private BitmapSource? _original;
 
     [ObservableProperty]
@@ -33,8 +35,16 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
     [NotifyPropertyChangedFor(nameof(BlurSize))]
     private int _blurRadius = 2;
 
+    [ObservableProperty]
+    private PadReference? _reference;
+
+    [ObservableProperty]
+    private InspectionResult? _result;
+
     // 블러 크기는 홀수여야 해서, 가운데 픽셀에서 양쪽으로 몇 칸인지를 조절한다.
     public int BlurSize => (BlurRadius * 2) + 1;
+
+    private bool HasImage => Original is not null;
 
     [RelayCommand]
     private async Task OpenImageAsync()
@@ -57,13 +67,34 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
         }
     }
 
-    async partial void OnOriginalChanged(BitmapSource? value) => await RefreshAsync();
+    [RelayCommand(CanExecute = nameof(HasImage))]
+    private async Task RegisterReferenceAsync()
+    {
+        try
+        {
+            Reference = await _images.RegisterReferenceAsync((byte)Threshold, BlurSize);
+            StatusText = $"기준을 등록했습니다. 패드 {Reference.Pads.Count}개";
+        }
+        catch (InvalidOperationException ex)
+        {
+            StatusText = $"기준을 등록하지 못했습니다. {ex.Message}";
+        }
+    }
+
+    async partial void OnOriginalChanged(BitmapSource? value)
+    {
+        // 새 이미지에 이전 이미지의 판정이 남아 보이지 않게 먼저 지운다.
+        Result = null;
+        await RefreshAsync();
+    }
 
     async partial void OnIsBinaryChanged(bool value) => await RefreshAsync();
 
     async partial void OnThresholdChanged(int value) => await RefreshAsync();
 
     async partial void OnBlurRadiusChanged(int value) => await RefreshAsync();
+
+    async partial void OnReferenceChanged(PadReference? value) => await RefreshAsync();
 
     // 계산 중에 값이 여러 번 바뀌면 중간 값은 건너뛰고, 끝난 뒤 마지막 값으로 한 번만 더 계산한다.
     private async Task RefreshAsync()
@@ -83,11 +114,25 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
                 DisplayImage = IsBinary && Original is not null
                     ? await _images.BinarizeAsync((byte)Threshold, BlurSize)
                     : Original;
+                Result = Original is not null && Reference is not null ? await InspectAsync() : null;
             }
         }
         finally
         {
             _isRefreshing = false;
+        }
+    }
+
+    private async Task<InspectionResult?> InspectAsync()
+    {
+        try
+        {
+            return await _images.InspectAsync((byte)Threshold, BlurSize);
+        }
+        catch (InvalidOperationException ex)
+        {
+            StatusText = $"검사하지 못했습니다. {ex.Message}";
+            return null;
         }
     }
 }

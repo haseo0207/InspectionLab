@@ -5,19 +5,41 @@
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
             <Button Content="이미지 열기" Padding="12,4" Command="{Binding OpenImageCommand}" />
-            <CheckBox Content="이진화" Margin="16,0,0,0" VerticalAlignment="Center" IsChecked="{Binding IsBinary}" />
-            <StackPanel Orientation="Horizontal" Margin="16,0,0,0" IsEnabled="{Binding IsBinary}">
-                <TextBlock Text="밝기 기준" VerticalAlignment="Center" />
-                <Slider Width="256" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="255"
-                        TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Threshold}" />
-                <TextBlock Width="32" Text="{Binding Threshold}" VerticalAlignment="Center" />
-                <TextBlock Text="블러 크기" Margin="16,0,0,0" VerticalAlignment="Center" />
-                <Slider Width="160" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="15"
-                        TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BlurRadius}" />
-                <TextBlock Text="{Binding BlurSize}" VerticalAlignment="Center" />
-            </StackPanel>
+            <Button Content="기준으로 등록" Padding="12,4" Margin="8,0,0,0" Command="{Binding RegisterReferenceCommand}" />
+            <TextBlock Text="밝기 기준" Margin="16,0,0,0" VerticalAlignment="Center" />
+            <Slider Width="256" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="255"
+                    TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Threshold}" />
+            <TextBlock Width="32" Text="{Binding Threshold}" VerticalAlignment="Center" />
+            <TextBlock Text="블러 크기" Margin="16,0,0,0" VerticalAlignment="Center" />
+            <Slider Width="160" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="15"
+                    TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BlurRadius}" />
+            <TextBlock Width="32" Text="{Binding BlurSize}" VerticalAlignment="Center" />
+            <CheckBox Content="이진화 보기" VerticalAlignment="Center" IsChecked="{Binding IsBinary}" />
         </StackPanel>
         <TextBlock DockPanel.Dock="Bottom" Margin="8" Text="{Binding StatusText}" />
+        <DockPanel DockPanel.Dock="Right" Width="180" Margin="8,0">
+            <TextBlock DockPanel.Dock="Top" FontSize="40" FontWeight="Bold" HorizontalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Text" Value="-" />
+                        <Setter Property="Foreground" Value="Gray" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Result.IsOk}" Value="True">
+                                <Setter Property="Text" Value="OK" />
+                                <Setter Property="Foreground" Value="Green" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Result.IsOk}" Value="False">
+                                <Setter Property="Text" Value="NG" />
+                                <Setter Property="Foreground" Value="Red" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" HorizontalAlignment="Center"
+                       Text="{Binding Reference.Pads.Count, StringFormat=기준 패드 {0}개, FallbackValue=기준 없음}" />
+            <ListBox ItemsSource="{Binding Result.Defects}" DisplayMemberPath="Message" />
+        </DockPanel>
         <Image Source="{Binding DisplayImage}" Stretch="Uniform" />
     </DockPanel>
 </Window>

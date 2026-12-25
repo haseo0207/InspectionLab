@@ -1,6 +1,7 @@
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using InspectionLab.Core.Imaging;
+using InspectionLab.Core.Inspection;
 
 namespace InspectionLab.App.Services;
 
@@ -15,6 +16,12 @@ public sealed class ImageService(IImageSession session) : IImageService
 
     public Task<BitmapSource> BinarizeAsync(byte threshold, int blurSize) =>
         Task.Run(() => ToBitmapSource(_session.Binarize(threshold, blurSize)));
+
+    public Task<PadReference> RegisterReferenceAsync(byte threshold, int blurSize) =>
+        Task.Run(() => _session.RegisterReference(threshold, blurSize));
+
+    public Task<InspectionResult> InspectAsync(byte threshold, int blurSize) =>
+        Task.Run(() => _session.Inspect(threshold, blurSize));
 
     private static BitmapSource ToBitmapSource(PixelBuffer buffer)
     {

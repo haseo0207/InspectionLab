@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows.Media.Imaging;
+using InspectionLab.Core.Inspection;
 
 namespace InspectionLab.App.Services;
 
@@ -12,4 +13,12 @@ public interface IImageService
 
     /// <summary>연 이미지를 블러한 뒤 threshold 기준으로 이진화한 결과를 돌려준다.</summary>
     Task<BitmapSource> BinarizeAsync(byte threshold, int blurSize);
+
+    /// <summary>연 이미지를 정상으로 보고 검사 기준으로 등록한다.</summary>
+    /// <exception cref="InvalidOperationException">패드를 찾지 못했을 때.</exception>
+    Task<PadReference> RegisterReferenceAsync(byte threshold, int blurSize);
+
+    /// <summary>연 이미지를 기준과 비교한다.</summary>
+    /// <exception cref="InvalidOperationException">이미지 크기가 기준과 다를 때.</exception>
+    Task<InspectionResult> InspectAsync(byte threshold, int blurSize);
 }
