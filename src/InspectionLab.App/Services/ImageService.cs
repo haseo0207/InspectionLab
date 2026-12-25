@@ -11,7 +11,7 @@ public sealed class ImageService(IImageSession session) : IImageService
 
     private readonly IImageSession _session = session;
 
-    public BitmapSource Open(string path) => ToBitmapSource(_session.Open(path));
+    public Task<BitmapSource> OpenAsync(string path) => Task.Run(() => ToBitmapSource(_session.Open(path)));
 
     private static BitmapSource ToBitmapSource(PixelBuffer buffer)
     {
@@ -21,6 +21,9 @@ public sealed class ImageService(IImageSession session) : IImageService
             3 => PixelFormats.Bgr24,
             _ => throw new NotSupportedException($"표시할 수 없는 채널 수입니다: {buffer.Channels}"),
         };
-        return BitmapSource.Create(buffer.Width, buffer.Height, Dpi, Dpi, format, null, buffer.Pixels, buffer.Stride);
+        BitmapSource image = BitmapSource.Create(buffer.Width, buffer.Height, Dpi, Dpi, format, null, buffer.Pixels, buffer.Stride);
+        image.Freeze();
+        
+        return image;
     }
 }

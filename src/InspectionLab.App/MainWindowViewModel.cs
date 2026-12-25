@@ -18,7 +18,7 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
     private string _statusText = "이미지를 열어 주세요.";
 
     [RelayCommand]
-    private void OpenImage()
+    private async Task OpenImageAsync()
     {
         if (_dialogs.PickImage() is not string path)
         {
@@ -27,7 +27,8 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
 
         try
         {
-            BitmapSource image = _images.Open(path);
+            StatusText = $"{Path.GetFileName(path)} 여는 중...";
+            BitmapSource image = await _images.OpenAsync(path);
             DisplayImage = image;
             StatusText = $"{Path.GetFileName(path)} ({image.PixelWidth} × {image.PixelHeight})";
         }
