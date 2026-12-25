@@ -1,8 +1,8 @@
 using OpenCvSharp;
 
-namespace InspectionLab.Core.Imaging;
+namespace InspectionLab.Tests;
 
-/// <summary>OpenCV 함수 대신 for문으로 픽셀을 하나씩 계산한다. 반환한 Mat은 호출자가 Dispose한다.</summary>
+/// <summary>for문으로 픽셀을 하나씩 계산한다. OpenCV를 쓰는 Binarizer의 결과를 비교할 기준이다. 반환한 Mat은 호출자가 Dispose한다.</summary>
 public static class PixelOps
 {
     public static Mat ToGrayByLoop(Mat bgr)

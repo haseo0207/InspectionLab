@@ -29,6 +29,13 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
     [ObservableProperty]
     private int _threshold = 128;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BlurSize))]
+    private int _blurRadius = 2;
+
+    // 블러 크기는 홀수여야 해서, 가운데 픽셀에서 양쪽으로 몇 칸인지를 조절한다.
+    public int BlurSize => (BlurRadius * 2) + 1;
+
     [RelayCommand]
     private async Task OpenImageAsync()
     {
@@ -56,6 +63,8 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
 
     async partial void OnThresholdChanged(int value) => await RefreshAsync();
 
+    async partial void OnBlurRadiusChanged(int value) => await RefreshAsync();
+
     // 계산 중에 값이 여러 번 바뀌면 중간 값은 건너뛰고, 끝난 뒤 마지막 값으로 한 번만 더 계산한다.
     private async Task RefreshAsync()
     {
@@ -72,7 +81,7 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
             {
                 _refreshRequested = false;
                 DisplayImage = IsBinary && Original is not null
-                    ? await _images.BinarizeAsync((byte)Threshold)
+                    ? await _images.BinarizeAsync((byte)Threshold, BlurSize)
                     : Original;
             }
         }

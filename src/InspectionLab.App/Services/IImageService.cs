@@ -10,6 +10,6 @@ public interface IImageService
     /// <exception cref="IOException">파일이 없거나 이미지로 읽을 수 없을 때.</exception>
     Task<BitmapSource> OpenAsync(string path);
 
-    /// <summary>연 이미지를 threshold 기준으로 이진화한 결과를 돌려준다.</summary>
-    Task<BitmapSource> BinarizeAsync(byte threshold);
+    /// <summary>연 이미지를 블러한 뒤 threshold 기준으로 이진화한 결과를 돌려준다.</summary>
+    Task<BitmapSource> BinarizeAsync(byte threshold, int blurSize);
 }

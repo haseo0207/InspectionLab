@@ -7,7 +7,8 @@ public interface IImageSession
     /// <exception cref="IOException">파일이 없거나 이미지로 읽을 수 없을 때.</exception>
     PixelBuffer Open(string path);
 
-    /// <summary>원본을 threshold보다 밝으면 255, 아니면 0으로 바꾼 결과를 돌려준다. 원본은 바뀌지 않는다.</summary>
+    /// <summary>원본을 흐리게 한 뒤 threshold보다 밝으면 255, 아니면 0으로 바꾼 결과를 돌려준다. 원본은 바뀌지 않는다.</summary>
+    /// <param name="blurSize">블러 크기. 홀수이고, 1이면 블러를 하지 않는다.</param>
     /// <exception cref="InvalidOperationException">연 이미지가 없을 때.</exception>
-    PixelBuffer Binarize(byte threshold);
+    PixelBuffer Binarize(byte threshold, int blurSize);
 }

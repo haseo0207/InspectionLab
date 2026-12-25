@@ -10,7 +10,11 @@
                 <TextBlock Text="밝기 기준" VerticalAlignment="Center" />
                 <Slider Width="256" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="255"
                         TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Threshold}" />
-                <TextBlock Text="{Binding Threshold}" VerticalAlignment="Center" />
+                <TextBlock Width="32" Text="{Binding Threshold}" VerticalAlignment="Center" />
+                <TextBlock Text="블러 크기" Margin="16,0,0,0" VerticalAlignment="Center" />
+                <Slider Width="160" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="15"
+                        TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BlurRadius}" />
+                <TextBlock Text="{Binding BlurSize}" VerticalAlignment="Center" />
             </StackPanel>
         </StackPanel>
         <TextBlock DockPanel.Dock="Bottom" Margin="8" Text="{Binding StatusText}" />

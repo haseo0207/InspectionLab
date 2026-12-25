@@ -25,7 +25,7 @@ public sealed class ImageSession(IImageLoader loader) : IImageSession, IDisposab
         }
     }
 
-    public PixelBuffer Binarize(byte threshold)
+    public PixelBuffer Binarize(byte threshold, int blurSize)
     {
         lock (_lock)
         {
@@ -34,8 +34,8 @@ public sealed class ImageSession(IImageLoader loader) : IImageSession, IDisposab
                 throw new InvalidOperationException("먼저 이미지를 열어야 합니다.");
             }
 
-            _gray ??= PixelOps.ToGrayByLoop(_source);
-            using Mat binary = PixelOps.ThresholdByLoop(_gray, threshold);
+            _gray ??= Binarizer.ToGray(_source);
+            using Mat binary = Binarizer.Binarize(_gray, threshold, blurSize);
             return binary.ToPixelBuffer();
         }
     }

@@ -13,7 +13,8 @@ public sealed class ImageService(IImageSession session) : IImageService
 
     public Task<BitmapSource> OpenAsync(string path) => Task.Run(() => ToBitmapSource(_session.Open(path)));
 
-    public Task<BitmapSource> BinarizeAsync(byte threshold) => Task.Run(() => ToBitmapSource(_session.Binarize(threshold)));
+    public Task<BitmapSource> BinarizeAsync(byte threshold, int blurSize) =>
+        Task.Run(() => ToBitmapSource(_session.Binarize(threshold, blurSize)));
 
     private static BitmapSource ToBitmapSource(PixelBuffer buffer)
     {

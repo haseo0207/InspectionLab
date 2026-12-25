@@ -13,8 +13,8 @@ public sealed class Step2_ImageSessionTests
         using ImageSession session = new(new FakeLoader(brightness: 100));
         session.Open("a.png");
 
-        Assert.All(session.Binarize(150).Pixels, value => Assert.Equal(0, value));
-        Assert.All(session.Binarize(50).Pixels, value => Assert.Equal(255, value));
+        Assert.All(session.Binarize(150, blurSize: 1).Pixels, value => Assert.Equal(0, value));
+        Assert.All(session.Binarize(50, blurSize: 1).Pixels, value => Assert.Equal(255, value));
     }
 
     // 새 이미지를 열면 이전 원본을 해제한다.
@@ -37,12 +37,12 @@ public sealed class Step2_ImageSessionTests
         FakeLoader loader = new(brightness: 100);
         using ImageSession session = new(loader);
         session.Open("a.png");
-        Assert.All(session.Binarize(150).Pixels, value => Assert.Equal(0, value));
+        Assert.All(session.Binarize(150, blurSize: 1).Pixels, value => Assert.Equal(0, value));
 
         loader.Brightness = 200;
         session.Open("b.png");
 
-        Assert.All(session.Binarize(150).Pixels, value => Assert.Equal(255, value));
+        Assert.All(session.Binarize(150, blurSize: 1).Pixels, value => Assert.Equal(255, value));
     }
 
     // 열기에 실패하면 이전 원본을 유지한다.
@@ -54,7 +54,7 @@ public sealed class Step2_ImageSessionTests
 
         Assert.Throws<IOException>(() => session.Open("bad.png"));
 
-        Assert.All(session.Binarize(50).Pixels, value => Assert.Equal(255, value));
+        Assert.All(session.Binarize(50, blurSize: 1).Pixels, value => Assert.Equal(255, value));
     }
 
     // 세션을 해제하면 원본도 해제한다.
@@ -76,7 +76,7 @@ public sealed class Step2_ImageSessionTests
     {
         using ImageSession session = new(new FakeLoader(brightness: 100));
 
-        Assert.Throws<InvalidOperationException>(() => session.Binarize(128));
+        Assert.Throws<InvalidOperationException>(() => session.Binarize(128, blurSize: 1));
     }
 
     private sealed class FakeLoader(byte brightness) : IImageLoader
