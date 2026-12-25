@@ -29,7 +29,7 @@
             <CheckBox Content="기준 보기" Margin="12,0,0,0" VerticalAlignment="Center" IsChecked="{Binding ShowReference}" />
         </StackPanel>
         <TextBlock DockPanel.Dock="Bottom" Margin="8" Text="{Binding StatusText}" />
-        <DockPanel DockPanel.Dock="Right" Width="180" Margin="8,0">
+        <DockPanel DockPanel.Dock="Right" Width="230" Margin="8,0">
             <TextBlock DockPanel.Dock="Top" FontSize="40" FontWeight="Bold" HorizontalAlignment="Center">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
@@ -50,6 +50,11 @@
             </TextBlock>
             <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" HorizontalAlignment="Center"
                        Text="{Binding Reference.Pads.Count, StringFormat=기준 패드 {0}개, FallbackValue=기준 없음}" />
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBlock Text="{Binding SizeTolerancePercent, StringFormat=크기 허용치 ±{0}%}" VerticalAlignment="Center" />
+                <Slider Margin="8,0,0,0" VerticalAlignment="Center" Minimum="5" Maximum="50"
+                        TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding SizeTolerancePercent}" />
+            </DockPanel>
             <ListBox ItemsSource="{Binding Result.Defects}" DisplayMemberPath="Message" />
         </DockPanel>
         <!-- 이미지와 상자를 이미지 픽셀 크기의 같은 판에 올리고, 판째로 창에 맞춰 줄인다. -->

@@ -4,6 +4,7 @@ public enum DefectKind
 {
     Missing,
     Bridge,
+    WrongSize,
 }
 
 /// <param name="Area">불량 위치. 이미지 픽셀 좌표다.</param>

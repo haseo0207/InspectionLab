@@ -19,6 +19,7 @@ public interface IImageSession
     PadReference RegisterReference(byte threshold, int blurSize);
 
     /// <summary>지금 연 이미지를 기준과 비교한다.</summary>
+    /// <param name="sizeTolerance">패드 크기에 허용하는 차이의 비율. 0.2면 ±20%다.</param>
     /// <exception cref="InvalidOperationException">이미지나 기준이 없거나, 이미지 크기가 기준과 다를 때.</exception>
-    InspectionResult Inspect(byte threshold, int blurSize);
+    InspectionResult Inspect(byte threshold, int blurSize, double sizeTolerance);
 }

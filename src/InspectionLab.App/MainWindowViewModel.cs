@@ -37,6 +37,9 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
     private int _blurRadius = 2;
 
     [ObservableProperty]
+    private int _sizeTolerancePercent = 20;
+
+    [ObservableProperty]
     private PadReference? _reference;
 
     [ObservableProperty]
@@ -106,6 +109,8 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
 
     async partial void OnBlurRadiusChanged(int value) => await RefreshAsync();
 
+    async partial void OnSizeTolerancePercentChanged(int value) => await RefreshAsync();
+
     async partial void OnReferenceChanged(PadReference? value) => await RefreshAsync();
 
     // 계산 중에 값이 여러 번 바뀌면 중간 값은 건너뛰고, 끝난 뒤 마지막 값으로 한 번만 더 계산한다.
@@ -139,7 +144,7 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
     {
         try
         {
-            return await _images.InspectAsync((byte)Threshold, BlurSize);
+            return await _images.InspectAsync((byte)Threshold, BlurSize, SizeTolerancePercent / 100.0);
         }
         catch (InvalidOperationException ex)
         {

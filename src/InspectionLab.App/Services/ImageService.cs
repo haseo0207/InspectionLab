@@ -20,8 +20,8 @@ public sealed class ImageService(IImageSession session) : IImageService
     public Task<PadReference> RegisterReferenceAsync(byte threshold, int blurSize) =>
         Task.Run(() => _session.RegisterReference(threshold, blurSize));
 
-    public Task<InspectionResult> InspectAsync(byte threshold, int blurSize) =>
-        Task.Run(() => _session.Inspect(threshold, blurSize));
+    public Task<InspectionResult> InspectAsync(byte threshold, int blurSize, double sizeTolerance) =>
+        Task.Run(() => _session.Inspect(threshold, blurSize, sizeTolerance));
 
     private static BitmapSource ToBitmapSource(PixelBuffer buffer)
     {

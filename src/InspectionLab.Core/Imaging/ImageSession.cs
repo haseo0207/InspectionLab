@@ -55,7 +55,7 @@ public sealed class ImageSession(IImageLoader loader) : IImageSession, IDisposab
         }
     }
 
-    public InspectionResult Inspect(byte threshold, int blurSize)
+    public InspectionResult Inspect(byte threshold, int blurSize, double sizeTolerance)
     {
         lock (_lock)
         {
@@ -71,7 +71,7 @@ public sealed class ImageSession(IImageLoader loader) : IImageSession, IDisposab
             }
 
             // 검사를 늘리려면 IInspector를 구현한 클래스를 이 목록에 더한다.
-            IInspector[] inspectors = [new PadPresenceInspector(), new PadBridgeInspector()];
+            IInspector[] inspectors = [new PadPresenceInspector(), new PadBridgeInspector(), new PadSizeInspector(sizeTolerance)];
             using BlobMap blobs = BlobMap.Find(binary);
             return new InspectionResult([.. inspectors.SelectMany(inspector => inspector.Inspect(blobs, _reference))]);
         }

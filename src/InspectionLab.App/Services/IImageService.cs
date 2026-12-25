@@ -20,5 +20,5 @@ public interface IImageService
 
     /// <summary>연 이미지를 기준과 비교한다.</summary>
     /// <exception cref="InvalidOperationException">이미지 크기가 기준과 다를 때.</exception>
-    Task<InspectionResult> InspectAsync(byte threshold, int blurSize);
+    Task<InspectionResult> InspectAsync(byte threshold, int blurSize, double sizeTolerance);
 }
