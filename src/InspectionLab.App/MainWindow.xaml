@@ -5,6 +5,13 @@
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
             <Button Content="이미지 열기" Padding="12,4" Command="{Binding OpenImageCommand}" />
+            <CheckBox Content="이진화" Margin="16,0,0,0" VerticalAlignment="Center" IsChecked="{Binding IsBinary}" />
+            <StackPanel Orientation="Horizontal" Margin="16,0,0,0" IsEnabled="{Binding IsBinary}">
+                <TextBlock Text="밝기 기준" VerticalAlignment="Center" />
+                <Slider Width="256" Margin="8,0" VerticalAlignment="Center" Minimum="0" Maximum="255"
+                        TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Threshold}" />
+                <TextBlock Text="{Binding Threshold}" VerticalAlignment="Center" />
+            </StackPanel>
         </StackPanel>
         <TextBlock DockPanel.Dock="Bottom" Margin="8" Text="{Binding StatusText}" />
         <Image Source="{Binding DisplayImage}" Stretch="Uniform" />

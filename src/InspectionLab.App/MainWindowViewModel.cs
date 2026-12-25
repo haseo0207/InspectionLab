@@ -11,11 +11,23 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
     private readonly IFileDialogService _dialogs = dialogs;
     private readonly IImageService _images = images;
 
+    private bool _isRefreshing;
+    private bool _refreshRequested;
+
+    [ObservableProperty]
+    private BitmapSource? _original;
+
     [ObservableProperty]
     private BitmapSource? _displayImage;
 
     [ObservableProperty]
     private string _statusText = "이미지를 열어 주세요.";
+
+    [ObservableProperty]
+    private bool _isBinary;
+
+    [ObservableProperty]
+    private int _threshold = 128;
 
     [RelayCommand]
     private async Task OpenImageAsync()
@@ -28,14 +40,45 @@ public sealed partial class MainWindowViewModel(IFileDialogService dialogs, IIma
         try
         {
             StatusText = $"{Path.GetFileName(path)} 여는 중...";
-            BitmapSource image = await _images.OpenAsync(path);
-            DisplayImage = image;
-            StatusText = $"{Path.GetFileName(path)} ({image.PixelWidth} × {image.PixelHeight})";
+            Original = await _images.OpenAsync(path);
+            StatusText = $"{Path.GetFileName(path)} ({Original.PixelWidth} × {Original.PixelHeight})";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            DisplayImage = null;
+            Original = null;
             StatusText = $"열지 못했습니다. {ex.Message}";
+        }
+    }
+
+    async partial void OnOriginalChanged(BitmapSource? value) => await RefreshAsync();
+
+    async partial void OnIsBinaryChanged(bool value) => await RefreshAsync();
+
+    async partial void OnThresholdChanged(int value) => await RefreshAsync();
+
+    // 계산 중에 값이 여러 번 바뀌면 중간 값은 건너뛰고, 끝난 뒤 마지막 값으로 한 번만 더 계산한다.
+    private async Task RefreshAsync()
+    {
+        _refreshRequested = true;
+        if (_isRefreshing)
+        {
+            return;
+        }
+
+        _isRefreshing = true;
+        try
+        {
+            while (_refreshRequested)
+            {
+                _refreshRequested = false;
+                DisplayImage = IsBinary && Original is not null
+                    ? await _images.BinarizeAsync((byte)Threshold)
+                    : Original;
+            }
+        }
+        finally
+        {
+            _isRefreshing = false;
         }
     }
 }

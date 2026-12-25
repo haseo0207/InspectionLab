@@ -1,9 +1,13 @@
 namespace InspectionLab.Core.Imaging;
 
-/// <summary>화면이 Core에 이미지 작업을 맡기는 창구.</summary>
+/// <summary>화면이 Core에 이미지 작업을 맡기는 창구. 연 이미지의 원본을 한 벌 보관한다.</summary>
 public interface IImageSession
 {
-    /// <summary>파일을 읽어 픽셀을 돌려준다.</summary>
+    /// <summary>파일을 읽어 원본을 바꾸고 픽셀을 돌려준다. 실패하면 이전 원본을 유지한다.</summary>
     /// <exception cref="IOException">파일이 없거나 이미지로 읽을 수 없을 때.</exception>
     PixelBuffer Open(string path);
+
+    /// <summary>원본을 threshold보다 밝으면 255, 아니면 0으로 바꾼 결과를 돌려준다. 원본은 바뀌지 않는다.</summary>
+    /// <exception cref="InvalidOperationException">연 이미지가 없을 때.</exception>
+    PixelBuffer Binarize(byte threshold);
 }

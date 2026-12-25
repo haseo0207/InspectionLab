@@ -13,6 +13,8 @@ public sealed class ImageService(IImageSession session) : IImageService
 
     public Task<BitmapSource> OpenAsync(string path) => Task.Run(() => ToBitmapSource(_session.Open(path)));
 
+    public Task<BitmapSource> BinarizeAsync(byte threshold) => Task.Run(() => ToBitmapSource(_session.Binarize(threshold)));
+
     private static BitmapSource ToBitmapSource(PixelBuffer buffer)
     {
         PixelFormat format = buffer.Channels switch
